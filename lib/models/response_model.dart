@@ -1,18 +1,14 @@
 class ResponseModel {
-  bool success;
-  String message;
+  bool? success;
+  String? message;
   dynamic data;
 
-  ResponseModel({
-    required this.success,
-    required this.message,
-    this.data,
-  });
+  ResponseModel({this.success, this.message, this.data});
 
   factory ResponseModel.fromJson(Map<String, dynamic> json) {
     return ResponseModel(
-      success: json['success'] ?? false,
-      message: json['message'] ?? '',
+      success: json['success'],
+      message: json['message'],
       data: json['data'],
     );
   }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../models/response_model.dart';
 import '../services/firebase_service.dart';
 import '../services/api_service.dart';
-import '../my_const.dart';
 import 'home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -29,16 +28,26 @@ class _LoginScreenState extends State<LoginScreen> {
 
       ResponseModel response = await ApiService.sendUserData(userEmail, userName, imageUrl);
 
-      if (response.success) {
-        Map data = response.data;
-        userId = data['userId'] ?? '';
-        List roleList = data['roleArray'] ?? [];
+      if (response.success == true) {
+        Map data = {};
 
-        if (roleList.contains('admin')) {
-          userRole = 'admin';
+        if (response.data is Map) {
+          data = response.data;
         }
-        if (!roleList.contains('admin')) {
-          userRole = 'user';
+
+        if (data.containsKey('userId')) {
+          userId = data['userId'] ?? '';
+        }
+
+        if (data.containsKey('roleArray')) {
+          List roleList = data['roleArray'] ?? [];
+
+          if (roleList.contains('admin')) {
+            userRole = 'admin';
+          }
+          if (!roleList.contains('admin')) {
+            userRole = 'user';
+          }
         }
 
         Navigator.pushReplacement(
@@ -49,6 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
               userEmail: userEmail,
               userRole: userRole,
               userId: userId,
+              imageUrl: imageUrl,
             ),
           ),
         );
@@ -64,10 +74,69 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget getBody() {
-    return Center(
-      child: ElevatedButton(
-        onPressed: handleLogin,
-        child: Text('Sign in with Google'),
+    return Container(
+      color: const Color(0xFFF8FAFC),
+      child: Center(
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.all(40),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 24,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const Text(
+                'BOOK JOURNAL',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 35,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1F2937),
+                  letterSpacing: 1.5,
+                ),
+              ),
+              const SizedBox(height: 30),
+              ElevatedButton(
+                onPressed: handleLogin,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF374151),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.login, size: 18),
+                    SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        'Sign in with Google',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
