@@ -75,18 +75,33 @@ class _HomeScreenState extends State<HomeScreen> {
     return BottomNavigationBar(
       currentIndex: selectedIndex,
       onTap: updateIndex,
-      items: const [
+      selectedItemColor: Theme.of(context).colorScheme.primary, // Use theme primary color for selected items
+      unselectedItemColor: Theme.of(context)
+          .colorScheme
+          .onSurface
+          .withOpacity(0.6), // Use theme onSurface with opacity for unselected items
+      items: [
         BottomNavigationBarItem(
           icon: Icon(
             Icons.book,
-            color: Color(0xFF374151),
+            color: selectedIndex == 0
+                ? Theme.of(context).colorScheme.primary // Use theme primary color for selected
+                : Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withOpacity(0.6), // Use theme onSurface with opacity for unselected
           ),
           label: 'Books',
         ),
         BottomNavigationBarItem(
           icon: Icon(
             Icons.person,
-            color: Color(0xFF374151),
+            color: selectedIndex == 1
+                ? Theme.of(context).colorScheme.primary // Use theme primary color for selected
+                : Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withOpacity(0.6), // Use theme onSurface with opacity for unselected
           ),
           label: 'Account',
         ),

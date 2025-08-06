@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../models/book_model.dart';
 
 class BookFormDialog extends StatefulWidget {
@@ -46,7 +45,14 @@ class _BookFormDialogState extends State<BookFormDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.existingBook == null ? 'Add Book' : 'Edit Book'),
+      title: Text(
+        widget.existingBook == null ? 'Add Book' : 'Edit Book',
+        style: TextStyle(
+          fontSize: 20, // Preserve default AlertDialog title size
+          fontWeight: FontWeight.w500, // Preserve default AlertDialog title style
+          color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+        ),
+      ),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -55,24 +61,64 @@ class _BookFormDialogState extends State<BookFormDialog> {
             children: [
               TextFormField(
                 controller: titleController,
-                decoration: const InputDecoration(labelText: 'Title'),
+                decoration: InputDecoration(
+                  labelText: 'Title',
+                  labelStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), // Use theme onSurface with opacity
+                  ),
+                  errorStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.error, // Use theme error color
+                  ),
+                ),
                 validator: (v) => v == null || v.isEmpty ? 'Enter title' : null,
               ),
               TextFormField(
                 controller: authorController,
-                decoration: const InputDecoration(labelText: 'Author (comma-separated)'),
+                decoration: InputDecoration(
+                  labelText: 'Author (comma-separated)',
+                  labelStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), // Use theme onSurface with opacity
+                  ),
+                  errorStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.error, // Use theme error color
+                  ),
+                ),
               ),
               TextFormField(
                 controller: descriptionController,
-                decoration: const InputDecoration(labelText: 'Description'),
+                decoration: InputDecoration(
+                  labelText: 'Description',
+                  labelStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), // Use theme onSurface with opacity
+                  ),
+                  errorStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.error, // Use theme error color
+                  ),
+                ),
               ),
               TextFormField(
                 controller: thumbnailController,
-                decoration: const InputDecoration(labelText: 'Thumbnail URL'),
+                decoration: InputDecoration(
+                  labelText: 'Thumbnail URL',
+                  labelStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), // Use theme onSurface with opacity
+                  ),
+                  errorStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.error, // Use theme error color
+                  ),
+                ),
               ),
               TextFormField(
                 controller: pagesController,
-                decoration: const InputDecoration(labelText: 'Total Pages'),
+                decoration: InputDecoration(
+                  labelText: 'Total Pages',
+                  labelStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), // Use theme onSurface with opacity
+                  ),
+                  errorStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.error, // Use theme error color
+                  ),
+                ),
                 keyboardType: TextInputType.number,
                 validator: (v) {
                   if (v == null || v.isEmpty) return 'Enter page count';
@@ -85,7 +131,15 @@ class _BookFormDialogState extends State<BookFormDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(
+            'Cancel',
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.primary, // Use theme primary color
+            ),
+          ),
+        ),
         ElevatedButton(
           onPressed: () {
             if (_formKey.currentState!.validate()) {
@@ -98,7 +152,12 @@ class _BookFormDialogState extends State<BookFormDialog> {
               );
             }
           },
-          child: const Text('Submit'),
+          child: Text(
+            'Submit',
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSecondary, // Use theme onSecondary color
+            ),
+          ),
         ),
       ],
     );

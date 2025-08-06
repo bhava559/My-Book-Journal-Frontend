@@ -35,10 +35,20 @@ class _AdminBookCrudScreenState extends State<AdminBookCrudScreen> {
 
   AppBar getAppBar() {
     return AppBar(
-      title: const Text('Manage Books'),
+      title: Text(
+        'Manage Books',
+        style: TextStyle(
+          fontSize: 20, // Preserve default AppBar title size
+          fontWeight: FontWeight.bold, // Preserve default AppBar title style
+          color: Theme.of(context).appBarTheme.foregroundColor, // Use theme foreground color
+        ),
+      ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.add),
+          icon: Icon(
+            Icons.add,
+            color: Theme.of(context).appBarTheme.foregroundColor, // Use theme foreground color
+          ),
           onPressed: showAddBookDialog,
           tooltip: 'Add Book',
         ),
@@ -51,13 +61,25 @@ class _AdminBookCrudScreenState extends State<AdminBookCrudScreen> {
       future: bookFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(
+            child: CircularProgressIndicator(
+              color: Theme.of(context).colorScheme.secondary, // Use theme secondary color
+            ),
+          );
         }
 
         List<BookModel> books = snapshot.data ?? [];
 
         if (books.isEmpty) {
-          return const Center(child: Text('No books available.'));
+          return Center(
+            child: Text(
+              'No books available.',
+              style: TextStyle(
+                fontSize: 16, // Preserve original size (default for Text)
+                color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+              ),
+            ),
+          );
         }
 
         return ListView.builder(
@@ -78,11 +100,14 @@ class _AdminBookCrudScreenState extends State<AdminBookCrudScreen> {
                       borderRadius: BorderRadius.circular(8),
                       child: Image.network(
                         book.thumbnail ?? '',
-                        width: 80,
-                        height: 80,
+                        width: 60,
+                        height: 90,
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            Container(width: 80, height: 80, color: Colors.grey[300]),
+                        errorBuilder: (context, error, stackTrace) => Container(
+                          width: 80,
+                          height: 80,
+                          color: Theme.of(context).colorScheme.surfaceVariant, // Use theme surface variant
+                        ),
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -94,18 +119,28 @@ class _AdminBookCrudScreenState extends State<AdminBookCrudScreen> {
                         children: [
                           Text(
                             book.bookName ?? '',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                              color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             (book.authorName != null && book.authorName!.isNotEmpty)
                                 ? 'By ${book.authorName!.join(', ')}'
                                 : '',
-                            style: const TextStyle(fontSize: 14),
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+                            ),
                           ),
                           Text(
                             '${book.totalPages ?? 0} pages',
-                            style: const TextStyle(fontSize: 14),
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+                            ),
                           ),
                         ],
                       ),
@@ -113,9 +148,9 @@ class _AdminBookCrudScreenState extends State<AdminBookCrudScreen> {
 
                     // Action button
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.more_vert,
-                        color: Color(0xFF374151),
+                        color: Theme.of(context).colorScheme.primary, // Use theme primary color
                       ),
                       onPressed: () => showEditDeleteMenu(book),
                     ),
@@ -149,11 +184,17 @@ class _AdminBookCrudScreenState extends State<AdminBookCrudScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(
-            leading: const Icon(
+            leading: Icon(
               Icons.edit,
-              color: Color(0xFF374151),
+              color: Theme.of(context).colorScheme.primary, // Use theme primary color
             ),
-            title: const Text("Edit"),
+            title: Text(
+              "Edit",
+              style: TextStyle(
+                fontSize: 16, // Preserve default ListTile title size
+                color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+              ),
+            ),
             onTap: () {
               Navigator.pop(context);
               showDialog(
@@ -162,7 +203,7 @@ class _AdminBookCrudScreenState extends State<AdminBookCrudScreen> {
                   existingBook: book,
                   onSubmit: (title, author, description, thumbnail, pages) async {
                     await ApiService.updateBook(
-                      book.bookId ?? '', // ✅ pass the bookId
+                      book.bookId ?? '',
                       title,
                       author,
                       description,
@@ -170,18 +211,24 @@ class _AdminBookCrudScreenState extends State<AdminBookCrudScreen> {
                       pages,
                     );
                     Navigator.pop(context);
-                    refreshBooks(); // ✅ reload list
+                    refreshBooks();
                   },
                 ),
               );
             },
           ),
           ListTile(
-            leading: const Icon(
+            leading: Icon(
               Icons.delete,
-              color: Color(0xFF374151),
+              color: Theme.of(context).colorScheme.error, // Use theme error color
             ),
-            title: const Text("Delete"),
+            title: Text(
+              "Delete",
+              style: TextStyle(
+                fontSize: 16, // Preserve default ListTile title size
+                color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+              ),
+            ),
             onTap: () async {
               Navigator.pop(context);
               await ApiService.deleteBook(book.bookId ?? '');

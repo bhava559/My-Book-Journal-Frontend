@@ -32,7 +32,14 @@ class _AccountTabScreenState extends State<AccountTabScreen> {
 
   AppBar getAppBar() {
     return AppBar(
-      title: const Text('Account'),
+      title: Text(
+        'Account',
+        style: TextStyle(
+          fontSize: 20, // Preserve original size (default AppBar title size)
+          fontWeight: FontWeight.bold, // Preserve default AppBar title style
+          color: Theme.of(context).appBarTheme.foregroundColor, // Use theme foreground color
+        ),
+      ),
     );
   }
 
@@ -48,18 +55,18 @@ class _AccountTabScreenState extends State<AccountTabScreen> {
             const SizedBox(height: 20),
             Text(
               widget.userName ?? '',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
-                color: Colors.black87,
+                color: Theme.of(context).colorScheme.onBackground, // Use theme onBackground color
               ),
             ),
             const SizedBox(height: 8),
             Text(
               widget.userEmail ?? '',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
-                color: Colors.black54,
+                color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
               ),
             ),
             const SizedBox(height: 30),
@@ -82,8 +89,12 @@ class _AccountTabScreenState extends State<AccountTabScreen> {
 
     return CircleAvatar(
       radius: 50,
-      backgroundColor: Colors.grey.shade300,
-      child: const Icon(Icons.person, size: 50, color: Color(0xFF374151)),
+      backgroundColor: Theme.of(context).colorScheme.surfaceVariant, // Use theme surface variant
+      child: Icon(
+        Icons.person,
+        size: 50,
+        color: Theme.of(context).colorScheme.primary, // Use theme primary color
+      ),
     );
   }
 
@@ -92,15 +103,15 @@ class _AccountTabScreenState extends State<AccountTabScreen> {
       return ElevatedButton(
         onPressed: showAdminAction,
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white,
-          side: const BorderSide(
-            color: Color(0xFF374151),
+          backgroundColor: Theme.of(context).colorScheme.surface, // Use theme surface color
+          side: BorderSide(
+            color: Theme.of(context).colorScheme.primary, // Use theme primary color
           ),
         ),
-        child: const Text(
+        child: Text(
           'Admin',
           style: TextStyle(
-            color: Color(0xFF374151),
+            color: Theme.of(context).colorScheme.primary, // Use theme primary color
           ),
         ),
       );
@@ -121,11 +132,19 @@ class _AccountTabScreenState extends State<AccountTabScreen> {
   Widget getLogoutButton() {
     return ElevatedButton.icon(
       onPressed: handleLogout,
-      icon: const Icon(Icons.logout),
-      label: const Text('Logout'),
+      icon: Icon(
+        Icons.logout,
+        color: Theme.of(context).colorScheme.onPrimary, // Use theme onPrimary color
+      ),
+      label: Text(
+        'Logout',
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onPrimary, // Use theme onPrimary color
+        ),
+      ),
       style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF374151),
-        foregroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.primary, // Use theme primary color
+        foregroundColor: Theme.of(context).colorScheme.onPrimary, // Use theme onPrimary color
       ),
     );
   }

@@ -7,17 +7,18 @@ class BookModel {
   int? totalPages;
   int? completedPages;
   List<ReadPageEntry>? readPage;
+  String? wishlistId;
 
-  BookModel({
-    this.bookId,
-    this.bookName,
-    this.authorName,
-    this.description,
-    this.thumbnail,
-    this.totalPages,
-    this.completedPages,
-    this.readPage,
-  });
+  BookModel(
+      {this.bookId,
+      this.bookName,
+      this.authorName,
+      this.description,
+      this.thumbnail,
+      this.totalPages,
+      this.completedPages,
+      this.readPage,
+      this.wishlistId});
 
   factory BookModel.fromJson(Map<String, dynamic> json) {
     List<ReadPageEntry> readList = [];
@@ -36,6 +37,7 @@ class BookModel {
       thumbnail: json['thumbnail'],
       totalPages: json['totalPages'],
       readPage: readList,
+      wishlistId: json['wishlistId'],
     );
   }
 
@@ -48,6 +50,7 @@ class BookModel {
       'thumbnail': thumbnail,
       'totalPages': totalPages,
       'readPage': readPage?.map((e) => e.toJson()).toList(),
+      'wishlistId': wishlistId,
     };
   }
 }

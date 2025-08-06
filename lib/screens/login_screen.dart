@@ -75,17 +75,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget getBody() {
     return Container(
-      color: const Color(0xFFF8FAFC),
+      color: Theme.of(context).colorScheme.surface, // Use theme background color
       child: Center(
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 20),
           padding: const EdgeInsets.all(40),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface, // Use theme surface color
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.08), // Use theme onSurface with opacity
                 blurRadius: 24,
                 offset: const Offset(0, 4),
               ),
@@ -95,13 +95,13 @@ class _LoginScreenState extends State<LoginScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Text(
+              Text(
                 'BOOK JOURNAL',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 35,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1F2937),
+                  color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
                   letterSpacing: 1.5,
                 ),
               ),
@@ -109,24 +109,29 @@ class _LoginScreenState extends State<LoginScreen> {
               ElevatedButton(
                 onPressed: handleLogin,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF374151),
-                  foregroundColor: Colors.white,
+                  backgroundColor: Theme.of(context).colorScheme.primary, // Use theme primary color
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary, // Use theme onPrimary color
                   padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.login, size: 18),
-                    SizedBox(width: 10),
+                    Icon(
+                      Icons.login,
+                      size: 18,
+                      color: Theme.of(context).colorScheme.onPrimary, // Use theme onPrimary color
+                    ),
+                    const SizedBox(width: 10),
                     Flexible(
                       child: Text(
                         'Sign in with Google',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
+                          color: Theme.of(context).colorScheme.onPrimary, // Use theme onPrimary color
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),

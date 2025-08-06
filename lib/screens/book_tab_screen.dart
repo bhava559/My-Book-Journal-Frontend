@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_book_journal/screens/wishlist_screen.dart';
 import '../models/response_model.dart';
 import '../services/api_service.dart';
 import '../models/book_model.dart';
@@ -102,17 +103,27 @@ class _BookTabScreenState extends State<BookTabScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
+                  Text(
                     'Enter pages completed today',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+                    ),
                   ),
                   const SizedBox(height: 16),
                   TextField(
                     controller: controller,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'Pages read today',
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
+                      hintStyle: TextStyle(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.6), // Use theme onSurface with opacity
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -122,7 +133,9 @@ class _BookTabScreenState extends State<BookTabScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: Text(
                         errorText,
-                        style: const TextStyle(color: Colors.red),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error, // Use theme error color
+                        ),
                       ),
                     ),
                   const SizedBox(height: 16),
@@ -131,7 +144,12 @@ class _BookTabScreenState extends State<BookTabScreen> {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('Cancel'),
+                        child: Text(
+                          'Cancel',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.primary, // Use theme primary color
+                          ),
+                        ),
                       ),
                       ElevatedButton(
                         onPressed: () async {
@@ -168,7 +186,12 @@ class _BookTabScreenState extends State<BookTabScreen> {
                             });
                           }
                         },
-                        child: const Text('Submit'),
+                        child: Text(
+                          'Submit',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSecondary, // Use theme onSecondary color
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -193,17 +216,6 @@ class _BookTabScreenState extends State<BookTabScreen> {
     }
   }
 
-  // int getUserCompletedPages(BookModel book) {
-  //   ReadPageEntry? matching = getUserReadEntry(book);
-  //
-  //   int completed = 0;
-  //   if (matching != null) {
-  //     completed = matching.completedPages ?? 0;
-  //   }
-  //
-  //   return completed;
-  // }
-
   int getUserCompletedPages(BookModel book) {
     return bookProgressMap[book.bookId] ?? 0;
   }
@@ -215,7 +227,7 @@ class _BookTabScreenState extends State<BookTabScreen> {
       body: Stack(
         children: [
           getFutureBuilder(),
-          getSearchBar(), // ADD THIS LINE
+          getSearchBar(),
         ],
       ),
     );
@@ -227,8 +239,7 @@ class _BookTabScreenState extends State<BookTabScreen> {
       left: 0,
       right: 0,
       child: Container(
-        // color: Colors.white,
-        color: Theme.of(context).scaffoldBackgroundColor,
+        color: Theme.of(context).colorScheme.surface, // Use theme surface color
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: TextField(
           controller: _searchController,
@@ -240,10 +251,16 @@ class _BookTabScreenState extends State<BookTabScreen> {
           },
           decoration: InputDecoration(
             hintText: 'Search books or authors',
-            prefixIcon: const Icon(Icons.search),
+            prefixIcon: Icon(
+              Icons.search,
+              color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+            ),
             suffixIcon: _searchQuery.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(Icons.clear),
+                    icon: Icon(
+                      Icons.clear,
+                      color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+                    ),
                     onPressed: () {
                       _searchController.clear();
                       setState(() {
@@ -253,7 +270,10 @@ class _BookTabScreenState extends State<BookTabScreen> {
                     },
                   )
                 : null,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(32)),
+            hintStyle: TextStyle(
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), // Use theme onSurface with opacity
+            ),
           ),
         ),
       ),
@@ -265,12 +285,24 @@ class _BookTabScreenState extends State<BookTabScreen> {
       future: bookFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(
+            child: CircularProgressIndicator(
+              color: Theme.of(context).colorScheme.secondary, // Use theme secondary color
+            ),
+          );
         }
 
         if (snapshot.hasError) {
           print('❌ Snapshot error: ${snapshot.error}');
-          return Center(child: Text('Error: ${snapshot.error}'));
+          return Center(
+            child: Text(
+              'Error: ${snapshot.error}',
+              style: TextStyle(
+                fontSize: 16, // Preserve default Text size
+                color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+              ),
+            ),
+          );
         }
 
         List<BookModel>? bookArray = snapshot.data;
@@ -278,7 +310,15 @@ class _BookTabScreenState extends State<BookTabScreen> {
 
         if (bookArray == null || bookArray.isEmpty) {
           print('⚠️ No books found in snapshot!');
-          return const Center(child: Text('No books found.'));
+          return Center(
+            child: Text(
+              'No books found.',
+              style: TextStyle(
+                fontSize: 16, // Preserve default Text size
+                color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+              ),
+            ),
+          );
         }
 
         return ListView.builder(
@@ -299,8 +339,9 @@ class _BookTabScreenState extends State<BookTabScreen> {
                     context,
                     MaterialPageRoute(
                       builder: (_) => BookDetailsScreen(
-                        bookId: book.bookId ?? '',
+                        book: book,
                         completedPages: getUserCompletedPages(book),
+                        userId: widget.userId,
                       ),
                     ),
                   );
@@ -328,11 +369,14 @@ class _BookTabScreenState extends State<BookTabScreen> {
                               borderRadius: BorderRadius.circular(8),
                               child: Image.network(
                                 book.thumbnail ?? '',
-                                width: 80,
-                                height: 80,
+                                width: 60,
+                                height: 90,
                                 fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Container(width: 80, height: 80, color: Colors.grey[300]),
+                                errorBuilder: (context, error, stackTrace) => Container(
+                                  width: 80,
+                                  height: 80,
+                                  color: Theme.of(context).colorScheme.surface, // Use theme surfaceVariant color
+                                ),
                               ),
                             ),
                             const SizedBox(width: 14),
@@ -344,10 +388,10 @@ class _BookTabScreenState extends State<BookTabScreen> {
                                     book.bookName ?? '',
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w600,
-                                      color: Colors.black87,
+                                      color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
                                     ),
                                   ),
                                   if (book.authorName != null && book.authorName!.isNotEmpty)
@@ -355,9 +399,12 @@ class _BookTabScreenState extends State<BookTabScreen> {
                                       padding: const EdgeInsets.only(top: 4.0),
                                       child: Text(
                                         'By ${book.authorName!.join(", ")}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
-                                          color: Colors.black54,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface
+                                              .withOpacity(0.7), // Use theme onSurface with opacity
                                         ),
                                       ),
                                     ),
@@ -368,20 +415,21 @@ class _BookTabScreenState extends State<BookTabScreen> {
                                       children: [
                                         //LinearProgressIndicator
                                         ClipRRect(
-                                          borderRadius: BorderRadius.circular(8), // same as your Card or thumbnail
+                                          borderRadius: BorderRadius.circular(8),
                                           child: LinearProgressIndicator(
                                             value: progress,
-                                            backgroundColor: Colors.grey[300],
-                                            color: const Color(0xFF374151),
+                                            backgroundColor:
+                                                Theme.of(context).colorScheme.surface, // Use theme surfaceVariant color
+                                            color: Theme.of(context).colorScheme.secondary, // Use theme secondary color
                                             minHeight: 6,
                                           ),
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          '$completedPages / $totalPages pages',
-                                          style: const TextStyle(
+                                          '$completedPages of $totalPages pages read',
+                                          style: TextStyle(
                                             fontSize: 13,
-                                            color: Colors.black54,
+                                            color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
                                           ),
                                         ),
                                       ],
@@ -396,10 +444,10 @@ class _BookTabScreenState extends State<BookTabScreen> {
 
                       // Right section: Icon button
                       IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.menu_book,
-                          size: 18, // reduced icon size
-                          color: Color(0xFF374151),
+                          size: 18,
+                          color: Theme.of(context).colorScheme.primary, // Use theme primary color
                         ),
                         onPressed: () {
                           showUpdateReadDialog(book.bookId ?? '', totalPages, completedPages);
@@ -418,20 +466,26 @@ class _BookTabScreenState extends State<BookTabScreen> {
 
   AppBar getAppBar() {
     return AppBar(
-      title: const Text(
+      title: Text(
         'Books',
         style: TextStyle(
-          color: Colors.white,
+          color: Theme.of(context).appBarTheme.foregroundColor, // Use theme foreground color
           fontWeight: FontWeight.bold,
         ),
       ),
-      backgroundColor: const Color(0xFF374151),
+      backgroundColor: Theme.of(context).appBarTheme.backgroundColor, // Use theme appBar background color
       actions: [
         IconButton(
           onPressed: () {
-            // Dummy wishlist action (can be updated later)
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => WishlistScreen(userId: widget.userId)),
+            );
           },
-          icon: const Icon(Icons.favorite_border),
+          icon: Icon(
+            Icons.favorite_border,
+            color: Theme.of(context).appBarTheme.foregroundColor, // Use theme foreground color
+          ),
         ),
       ],
     );

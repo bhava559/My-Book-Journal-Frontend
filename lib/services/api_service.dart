@@ -235,4 +235,80 @@ class ApiService {
 
     return [];
   }
+
+  //Wishlist
+  static Future<ResponseModel> addToWishlist(String bookId, String userId) async {
+    String? token = await FirebaseAuth.instance.currentUser?.getIdToken();
+
+    http.Response res = await http.post(
+      Uri.parse('$baseUrl/wishlist/add'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'bookId': bookId,
+        'userId': userId,
+      }),
+    );
+
+    Map<String, dynamic> json = jsonDecode(res.body);
+    return ResponseModel.fromJson(json);
+  }
+
+  static Future<ResponseModel> removeFromWishlist(String bookId) async {
+    String? token = await FirebaseAuth.instance.currentUser?.getIdToken();
+    String? userId = FirebaseAuth.instance.currentUser?.uid;
+
+    http.Response res = await http.post(
+      Uri.parse('$baseUrl/wishlist/remove'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'bookId': bookId,
+        'userId': userId,
+      }),
+    );
+
+    Map<String, dynamic> json = jsonDecode(res.body);
+    return ResponseModel.fromJson(json);
+  }
+
+  static Future<List<BookModel>> getWishlistBook() async {
+    String? token = await FirebaseAuth.instance.currentUser?.getIdToken();
+    List<BookModel> bookList = [];
+    String? userId = FirebaseAuth.instance.currentUser?.uid;
+
+    try {
+      http.Response res = await http.post(
+        Uri.parse('$baseUrl/wishlist/get'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'userId': userId,
+        }),
+      );
+
+      Map<String, dynamic> json = jsonDecode(res.body);
+
+      if (json['success'] == true) {
+        List<dynamic> dataArray = json['data'];
+
+        for (int i = 0; i < dataArray.length; i++) {
+          Map<String, dynamic> bookJson = Map<String, dynamic>.from(dataArray[i]);
+          bookList.add(BookModel.fromJson(bookJson));
+        }
+      } else {
+        print('❌ Wishlist fetch failed: ${json['message']}');
+      }
+    } catch (e) {
+      print('❌ Exception in getWishlistBooks: $e');
+    }
+
+    return bookList;
+  }
 }
