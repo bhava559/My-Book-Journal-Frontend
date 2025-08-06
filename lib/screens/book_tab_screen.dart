@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:my_book_journal/screens/wishlist_screen.dart';
 import '../models/response_model.dart';
@@ -6,7 +7,10 @@ import '../models/book_model.dart';
 import 'book_detail_screen.dart';
 
 class BookTabScreen extends StatefulWidget {
-  BookTabScreen({super.key, this.userId});
+  BookTabScreen({
+    super.key,
+    this.userId,
+  });
 
   String? userId;
 
@@ -18,6 +22,7 @@ class _BookTabScreenState extends State<BookTabScreen> {
   TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   List<BookModel> allBooks = [];
+  Set<String> wishedBookIds = {}; // To store wished book IDs
 
   late Future<List<BookModel>> bookFuture;
   Map<String, int> bookProgressMap = {};
@@ -30,21 +35,16 @@ class _BookTabScreenState extends State<BookTabScreen> {
   }
 
   Future<List<BookModel>> loadBooksAndProgress() async {
-    // print('📘 Loading books from API...');
-
-    List<BookModel> books = [];
-
-    try {
-      books = await ApiService.getAllBookArray();
-      // print('📘 Total books received: ${books.length}');
-    } catch (e) {
-      print('❌ Error fetching books: $e');
-    }
-
+    // Fetch all books
+    List<BookModel> books = await ApiService.getAllBookArray();
+    // Fetch wishlist and populate wishedBookIds
+    List<BookModel> wishedBooks = await ApiService.getWishlistBook();
+    setState(() {
+      wishedBookIds = wishedBooks.map((b) => b.bookId!).toSet();
+    });
     allBooks = books;
 
     List<Future<void>> tasks = [];
-
     for (var book in books) {
       if (book.bookId != null) {
         tasks.add(
@@ -55,19 +55,11 @@ class _BookTabScreenState extends State<BookTabScreen> {
                 latestPages = readList.last.completedPages ?? 0;
               }
               bookProgressMap[book.bookId!] = latestPages;
-              // print('📗 Book: ${book.bookName}, Progress: $latestPages pages');
-            } else {
-              print('⚠️ getActivity returned unexpected type for ${book.bookId}');
             }
-          }).catchError((err) {
-            print('❌ Error getting activity for ${book.bookId}: $err');
           }),
         );
-      } else {
-        print('⚠️ bookId is null for a book');
       }
     }
-
     await Future.wait(tasks);
     return filterBooks();
   }
@@ -108,7 +100,7 @@ class _BookTabScreenState extends State<BookTabScreen> {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -119,10 +111,7 @@ class _BookTabScreenState extends State<BookTabScreen> {
                       hintText: 'Pages read today',
                       border: const OutlineInputBorder(),
                       hintStyle: TextStyle(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withOpacity(0.6), // Use theme onSurface with opacity
+                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                       ),
                     ),
                   ),
@@ -134,7 +123,7 @@ class _BookTabScreenState extends State<BookTabScreen> {
                       child: Text(
                         errorText,
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.error, // Use theme error color
+                          color: Theme.of(context).colorScheme.error,
                         ),
                       ),
                     ),
@@ -147,7 +136,7 @@ class _BookTabScreenState extends State<BookTabScreen> {
                         child: Text(
                           'Cancel',
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.primary, // Use theme primary color
+                            color: Theme.of(context).colorScheme.primary,
                           ),
                         ),
                       ),
@@ -167,7 +156,7 @@ class _BookTabScreenState extends State<BookTabScreen> {
                               return;
                             }
 
-                            Navigator.pop(context); // close bottom sheet
+                            Navigator.pop(context);
 
                             ResponseModel response = await ApiService.updateActivity(
                               bookId,
@@ -189,7 +178,7 @@ class _BookTabScreenState extends State<BookTabScreen> {
                         child: Text(
                           'Submit',
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSecondary, // Use theme onSecondary color
+                            color: Theme.of(context).colorScheme.onSecondary,
                           ),
                         ),
                       ),
@@ -202,18 +191,6 @@ class _BookTabScreenState extends State<BookTabScreen> {
         );
       },
     );
-  }
-
-  ReadPageEntry? getUserReadEntry(BookModel book) {
-    String userId = widget.userId ?? '';
-
-    try {
-      return book.readPage?.firstWhere(
-        (entry) => entry.userId == userId,
-      );
-    } catch (e) {
-      return null;
-    }
   }
 
   int getUserCompletedPages(BookModel book) {
@@ -239,7 +216,7 @@ class _BookTabScreenState extends State<BookTabScreen> {
       left: 0,
       right: 0,
       child: Container(
-        color: Theme.of(context).colorScheme.surface, // Use theme surface color
+        color: Theme.of(context).colorScheme.surface,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: TextField(
           controller: _searchController,
@@ -253,13 +230,13 @@ class _BookTabScreenState extends State<BookTabScreen> {
             hintText: 'Search books or authors',
             prefixIcon: Icon(
               Icons.search,
-              color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+              color: Theme.of(context).colorScheme.onSurface,
             ),
             suffixIcon: _searchQuery.isNotEmpty
                 ? IconButton(
                     icon: Icon(
                       Icons.clear,
-                      color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                     onPressed: () {
                       _searchController.clear();
@@ -272,7 +249,7 @@ class _BookTabScreenState extends State<BookTabScreen> {
                 : null,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(32)),
             hintStyle: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), // Use theme onSurface with opacity
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
             ),
           ),
         ),
@@ -287,42 +264,38 @@ class _BookTabScreenState extends State<BookTabScreen> {
         if (snapshot.connectionState != ConnectionState.done) {
           return Center(
             child: CircularProgressIndicator(
-              color: Theme.of(context).colorScheme.secondary, // Use theme secondary color
+              color: Theme.of(context).colorScheme.secondary,
             ),
           );
         }
 
         if (snapshot.hasError) {
-          print('❌ Snapshot error: ${snapshot.error}');
           return Center(
             child: Text(
               'Error: ${snapshot.error}',
               style: TextStyle(
-                fontSize: 16, // Preserve default Text size
-                color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+                fontSize: 16,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           );
         }
 
         List<BookModel>? bookArray = snapshot.data;
-        // print('📦 Snapshot loaded. Books: ${bookArray?.length}');
-
         if (bookArray == null || bookArray.isEmpty) {
-          print('⚠️ No books found in snapshot!');
           return Center(
             child: Text(
               'No books found.',
               style: TextStyle(
-                fontSize: 16, // Preserve default Text size
-                color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+                fontSize: 16,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           );
         }
 
         return ListView.builder(
-          padding: const EdgeInsets.only(top: 64), // adjust top padding to fit search bar
+          padding: const EdgeInsets.only(top: 64),
           itemCount: bookArray.length,
           itemBuilder: (context, index) {
             BookModel book = bookArray[index];
@@ -330,23 +303,30 @@ class _BookTabScreenState extends State<BookTabScreen> {
             int totalPages = book.totalPages ?? 0;
 
             double progress = (totalPages > 0) ? (completedPages / totalPages) : 0.0;
+            bool isWished = wishedBookIds.contains(book.bookId);
 
             return GestureDetector(
-              onTap: () {
-                // print('📤 Navigating with bookId: ${book.bookId}');
+              onTap: () async {
                 if (book.bookId != null && book.bookId!.isNotEmpty) {
-                  Navigator.push(
+                  bool? updated = await Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) => BookDetailsScreen(
                         book: book,
-                        completedPages: getUserCompletedPages(book),
+                        completedPages: completedPages,
                         userId: widget.userId,
                       ),
                     ),
                   );
+
+                  if (updated == true) {
+                    List<BookModel> wishedBooks = await ApiService.getWishlistBook();
+                    // print('++++++++++++++++++++++Book ${book.bookName}: isWished = $isWished');
+                    setState(() {
+                      wishedBookIds = wishedBooks.map((b) => b.bookId!).toSet();
+                    });
+                  }
                 }
-                ;
               },
               child: Card(
                 margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -360,7 +340,6 @@ class _BookTabScreenState extends State<BookTabScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Left section: Thumbnail + Details
                       Expanded(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -375,7 +354,7 @@ class _BookTabScreenState extends State<BookTabScreen> {
                                 errorBuilder: (context, error, stackTrace) => Container(
                                   width: 80,
                                   height: 80,
-                                  color: Theme.of(context).colorScheme.surface, // Use theme surfaceVariant color
+                                  color: Theme.of(context).colorScheme.surface,
                                 ),
                               ),
                             ),
@@ -391,7 +370,7 @@ class _BookTabScreenState extends State<BookTabScreen> {
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w600,
-                                      color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+                                      color: Theme.of(context).colorScheme.onSurface,
                                     ),
                                   ),
                                   if (book.authorName != null && book.authorName!.isNotEmpty)
@@ -401,10 +380,7 @@ class _BookTabScreenState extends State<BookTabScreen> {
                                         'By ${book.authorName!.join(", ")}',
                                         style: TextStyle(
                                           fontSize: 14,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurface
-                                              .withOpacity(0.7), // Use theme onSurface with opacity
+                                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                                         ),
                                       ),
                                     ),
@@ -413,14 +389,12 @@ class _BookTabScreenState extends State<BookTabScreen> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        //LinearProgressIndicator
                                         ClipRRect(
                                           borderRadius: BorderRadius.circular(8),
                                           child: LinearProgressIndicator(
                                             value: progress,
-                                            backgroundColor:
-                                                Theme.of(context).colorScheme.surface, // Use theme surfaceVariant color
-                                            color: Theme.of(context).colorScheme.secondary, // Use theme secondary color
+                                            backgroundColor: Theme.of(context).colorScheme.surface,
+                                            color: Theme.of(context).colorScheme.secondary,
                                             minHeight: 6,
                                           ),
                                         ),
@@ -429,7 +403,7 @@ class _BookTabScreenState extends State<BookTabScreen> {
                                           '$completedPages of $totalPages pages read',
                                           style: TextStyle(
                                             fontSize: 13,
-                                            color: Theme.of(context).colorScheme.onSurface, // Use theme onSurface color
+                                            color: Theme.of(context).colorScheme.onSurface,
                                           ),
                                         ),
                                       ],
@@ -441,17 +415,65 @@ class _BookTabScreenState extends State<BookTabScreen> {
                           ],
                         ),
                       ),
+                      Column(
+                        children: [
+                          IconButton(
+                            icon: Icon(
+                              isWished ? Icons.favorite : Icons.favorite_border,
+                              color: isWished
+                                  ? Theme.of(context).colorScheme.secondary
+                                  : Theme.of(context).colorScheme.primary,
+                            ),
+                            onPressed: () async {
+                              User? user = FirebaseAuth.instance.currentUser;
+                              if (user == null || book.bookId?.isEmpty != false) return;
 
-                      // Right section: Icon button
-                      IconButton(
-                        icon: Icon(
-                          Icons.menu_book,
-                          size: 18,
-                          color: Theme.of(context).colorScheme.primary, // Use theme primary color
-                        ),
-                        onPressed: () {
-                          showUpdateReadDialog(book.bookId ?? '', totalPages, completedPages);
-                        },
+                              ResponseModel response = ResponseModel(success: false, message: 'Unknown error');
+
+                              if (isWished) {
+                                response = await ApiService.removeFromWishlist(book.bookId!);
+                              }
+
+                              if (!isWished) {
+                                response = await ApiService.addToWishlist(book.bookId!, user.uid);
+                              }
+
+                              if (response.success == false) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      response.message ?? 'Failed to update wishlist',
+                                      style: TextStyle(
+                                        color: Theme.of(context).colorScheme.onSurface,
+                                      ),
+                                    ),
+                                    backgroundColor: Theme.of(context).colorScheme.surface,
+                                  ),
+                                );
+                              }
+
+                              setState(() {
+                                if (isWished) {
+                                  wishedBookIds.remove(book.bookId);
+                                }
+
+                                if (!isWished) {
+                                  wishedBookIds.add(book.bookId!);
+                                }
+                              });
+                            },
+                          ),
+                          IconButton(
+                            icon: Icon(
+                              Icons.menu_book,
+                              size: 18,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            onPressed: () {
+                              showUpdateReadDialog(book.bookId ?? '', totalPages, completedPages);
+                            },
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -469,11 +491,11 @@ class _BookTabScreenState extends State<BookTabScreen> {
       title: Text(
         'Books',
         style: TextStyle(
-          color: Theme.of(context).appBarTheme.foregroundColor, // Use theme foreground color
+          color: Theme.of(context).appBarTheme.foregroundColor,
           fontWeight: FontWeight.bold,
         ),
       ),
-      backgroundColor: Theme.of(context).appBarTheme.backgroundColor, // Use theme appBar background color
+      backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
       actions: [
         IconButton(
           onPressed: () {
@@ -483,8 +505,9 @@ class _BookTabScreenState extends State<BookTabScreen> {
             );
           },
           icon: Icon(
-            Icons.favorite_border,
-            color: Theme.of(context).appBarTheme.foregroundColor, // Use theme foreground color
+            // Icons.favorite_border,
+            const IconData(0xe376, fontFamily: 'MaterialIcons'),
+            color: Theme.of(context).appBarTheme.foregroundColor,
           ),
         ),
       ],

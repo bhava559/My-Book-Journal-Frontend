@@ -236,6 +236,41 @@ class ApiService {
     return [];
   }
 
+  static Future<List> getUserActivity(String userId) async {
+    try {
+      String? token = await FirebaseAuth.instance.currentUser?.getIdToken();
+
+      http.Response res = await http.post(
+        Uri.parse('$baseUrl/activity/user'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'userId': userId,
+        }),
+      );
+
+      Map<String, dynamic> json = jsonDecode(res.body);
+      // print('📘 User activities response: $json');
+
+      if (json['success'] == true) {
+        dynamic data = json['data'];
+
+        if (data is List) {
+          return data;
+        }
+
+        print('⚠️ User activities data is not a list or is null');
+      }
+
+      return [];
+    } catch (e) {
+      print('❌ Exception in getUserActivities: $e');
+      return [];
+    }
+  }
+
   //Wishlist
   static Future<ResponseModel> addToWishlist(String bookId, String userId) async {
     String? token = await FirebaseAuth.instance.currentUser?.getIdToken();
